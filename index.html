@@ -424,6 +424,18 @@ footer{background:rgba(4,9,6,.78);padding:1.6rem 1.8rem 2.2rem;border:1px solid 
 .av-save-btn:active{transform:scale(.96)}
 
 .skinrow[hidden]{display:none}.tavatar .phi{display:grid;place-items:center;height:100%;font:700 1.2rem var(--display);color:var(--gold)}
+@media (max-width:760px){a.chip,.chips a.chip{display:inline-flex;align-items:center;min-height:40px}.biglink{display:inline-flex;align-items:center;min-height:44px}.row>a.chip{min-height:40px}}
+.tcd.compact{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-around;gap:1cqw;height:max(14cqh,38px);padding:0 1.6cqw;cursor:pointer;overflow:hidden}
+.tcd.compact .cdp{display:inline-flex;align-items:center;gap:.3em;font:700 clamp(.72rem,8cqh,1rem)/1 var(--body);color:#fff;font-variant-numeric:tabular-nums}
+.tcd.compact .cdp i{display:block;width:.55em;height:.55em;border-radius:50%;background:var(--c)}
+.tcd.compact .cdp.tx{color:var(--gold)}.tcd.compact .cdp.lethal{color:#ff7a6a}
+@container (max-width:340px){.thead{max-width:46cqw}.tavatar{width:clamp(28px,10cqh,40px);height:clamp(28px,10cqh,40px)}.thead-txt .tname{font-size:clamp(.7rem,7cqh,.95rem)}}
+@container (max-width:170px){.tbtn{--bs:clamp(30px,30cqh,20cqw)}.tlife{font-size:max(1.7rem,min(calc(66cqh - var(--sh)*.85),24cqw))}.thead-row{flex-direction:column;align-items:flex-start;gap:.6cqh}.tavatar{width:26px;height:26px}.thead{max-width:58cqw}.thead-txt .tname{font-size:.7rem}}
+#table.big .tcenter{flex-direction:column;gap:.35rem}#table.big .tpill{padding:.2rem .5rem}
+#pgbg{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s ease;background:linear-gradient(rgba(7,13,9,.45),rgba(7,13,9,.45)),var(--pg,none) center/cover no-repeat;background-size:auto,cover;background-position:center,center}
+body::after{transition:opacity .4s ease}
+body[data-pgbg="1"]::after{opacity:0}
+@media (prefers-reduced-motion:reduce){#pgbg,body::after{transition:none}}
 </style>
 <link rel="icon" id="favicon" href="data:,">
 </head>
@@ -452,6 +464,7 @@ footer{background:rgba(4,9,6,.78);padding:1.6rem 1.8rem 2.2rem;border:1px solid 
   </div>
 </div>
 
+<div id="pgbg" aria-hidden="true"></div>
 <main class="wrap" id="main">
   <div id="status"></div>
   <section class="view" id="v-home"></section>
@@ -651,11 +664,24 @@ function buildTabs(){
 }
 function markTab(){document.querySelectorAll('#bnav a').forEach(a=>{if(a.dataset.t===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const bm=document.getElementById('bnMore');if(bm){if(['home','standings','play','decks'].includes(view))bm.removeAttribute('aria-current');else bm.setAttribute('aria-current','page')}
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.t===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+const PGBG={'v-home':'bg-home','v-rules':'bg-rules','v-banlist':'bg-banlist','v-standings':'bg-standings','v-players':'bg-players','v-decks':'bg-decks','v-play':'bg-play','v-board':'bg-board'};
+let pgTimer=null;
+function setPageBg(id){
+  document.body.dataset.page=id;
+  const el=document.getElementById('pgbg');if(!el)return;
+  const f=PGBG[id];clearTimeout(pgTimer);
+  if(!f){el.style.opacity='0';delete document.body.dataset.pgbg;return}
+  const url='backgrounds/'+f+'.jpg',im=new Image();
+  im.onload=()=>{if(document.body.dataset.page!==id)return;el.style.opacity='0';pgTimer=setTimeout(()=>{if(document.body.dataset.page!==id)return;el.style.setProperty('--pg','url("'+url+'")');el.style.opacity='1';document.body.dataset.pgbg='1'},el.style.opacity==='1'?220:0)};
+  im.onerror=()=>{if(document.body.dataset.page===id){el.style.opacity='0';delete document.body.dataset.pgbg}};
+  im.src=url;
+}
 function route(){
   const id=(location.hash||'#home').slice(1);
   view=[...TABS.map(t=>t[0]),'admin'].includes(id)?id:'home';
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));
   $('#hero').hidden=view!=='home'||welcomeOn();
+  setPageBg('v-'+view);
   markTab();render();
   if(view!=='home')window.scrollTo({top:0});
 }
@@ -705,7 +731,7 @@ function vHomeOrig(){
   const top=st.slice(0,5);
   root.append(h('h3',{style:'margin-bottom:.7rem'},'Top of the table'));
   root.append(top.length&&st.some(p=>p.games)?standTable(top):emptyBox('No results yet','Standings fill in after the first Monday of the season.'));
-  root.append(h('p',{style:'margin-top:1rem'},h('a',{href:'#standings'},'Full standings →')));
+  root.append(h('p',{style:'margin-top:1rem'},h('a',{href:'#standings',class:'biglink'},'Full standings →')));
   return root;
 }
 function card(id,t,d){return h('a',{class:'card',href:'#'+id},h('h3',null,t),h('p',null,d))}
@@ -1123,8 +1149,18 @@ function paintTile(i){
   else if(artUrl){t.art.style.backgroundImage='linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.65)),url("'+artUrl+'")';t.art.style.backgroundSize='auto,cover';t.art.style.backgroundPosition='center,center'}
   else{t.art.style.backgroundImage='';t.art.style.backgroundSize='';t.art.style.backgroundPosition=''}
   const rows=[];G.seats.forEach((o,j)=>{if(j===i)return;o.cmds.forEach((c,k)=>rows.push([j,k,cmdName(o,k)]))});
-  const NT=x.cmds.length,tot=rows.length+NT,c2=tot>2,nr=Math.ceil(tot/(c2?2:1));
-  t.cd.className='tcd'+(c2?' c2':'');
+  const NT=x.cmds.length,tot=rows.length+NT;
+  const Hh=t.tin.offsetHeight||200,Ww=t.tin.offsetWidth||400,cols=(tot>2&&Ww>340)?2:1,nr=Math.ceil(tot/cols);
+  const compact=(nr*Math.max(.11*Hh,34)+Math.max(.10*Hh,24))>Hh*.5;
+  const c2=cols===2;
+  if(compact){
+    t.cd.className='tcd compact';
+    t.tin.style.setProperty('--sh2','calc(max(14cqh,38px) + 4cqh)');t.tin.style.setProperty('--sh1','calc(max(14cqh,38px) + 4cqh)');
+    t.cd.replaceChildren(...rows.map(([j,k,lab])=>{const v=x.dmg[j+'.'+k]||0;return h('span',{class:'cdp'+(v>=21?' lethal':''),style:'--c:'+TINT[j%6]},h('i'),String(v))}),
+      ...x.cmds.map(c=>h('span',{class:'cdp tx'},'Tax '+2*(c.tax||0))));
+    t.cd.onclick=()=>{T.open=i;paintTile(i)};t.cd.setAttribute('role','button');t.cd.setAttribute('aria-label','Commander damage and tax for '+x.name+'. Tap for details');
+  }else{
+  t.cd.className='tcd'+(c2?' c2':'');t.cd.onclick=null;t.cd.removeAttribute('role');t.cd.removeAttribute('aria-label');
   t.tin.style.setProperty('--sh2','calc('+nr+' * max(11cqh,34px) + max(10cqh,24px))');t.tin.style.setProperty('--sh1','calc('+tot+' * max(11cqh,34px) + max(10cqh,24px))');
   t.cd.replaceChildren(h('h4',null,'Commander damage received'),...rows.map(([j,k,lab])=>{const v=x.dmg[j+'.'+k]||0;
     return h('div',{class:'cdr'+(v>=21?' lethal':''),style:'--c:'+TINT[j%6]},h('i'),h('span',null,lab),
@@ -1133,6 +1169,7 @@ function paintTile(i){
     ...x.cmds.map((c,k)=>h('div',{class:'cdr tax',style:'--c:var(--gold)'},h('i'),h('span',null,'Tax'+(c.name?' · '+c.name.split(/[ ,]/)[0]:(NT>1?' · cmdr '+(k+1):''))),
       h('button',{type:'button','aria-label':'One fewer cast of '+cmdName(x,k),onclick:()=>taxChange(i,k,-1)},'−'),h('b',null,String(2*(c.tax||0))),
       h('button',{type:'button','aria-label':'One more cast of '+cmdName(x,k),onclick:()=>taxChange(i,k,1)},'+'))));
+  }
   t.tile.classList.toggle('dead',dead);
   t.tile.classList.toggle('active',G.active===i&&!dead);
   t.end.hidden=!(G.active===i&&!dead);
@@ -1143,6 +1180,8 @@ function paintTile(i){
       h('div',{class:'ph'},h('b',null,x.name),h('button',{class:'pclose',type:'button',onclick:()=>{T.open=null;T.armDead=null;paintTile(i)}},'Done')),
       h('div',{class:'psec'},'Commander damage received'),
       ...rows.map(([j,k,lab])=>{const v=x.dmg[j+'.'+k]||0;return row(lab,v+'/21',()=>cmdChange(i,j,k,-1),()=>cmdChange(i,j,k,1),v>=21)}),
+      h('div',{class:'psec'},'Commander tax'),
+      ...x.cmds.map((c,k)=>row('Tax'+(c.name?' · '+c.name.split(/[ ,]/)[0]:(NT>1?' · cmdr '+(k+1):'')),String(2*(c.tax||0)),()=>taxChange(i,k,-1),()=>taxChange(i,k,1),false)),
       h('div',{class:'psec'},'Poison'),
       row('Poison counters',String(x.poison),()=>poisonChange(i,-1),()=>poisonChange(i,1),x.poison>=10),
       h('div',{class:'psec'},'Out of the game'),
@@ -1168,6 +1207,7 @@ function openTable(){
   if(T)return;
   T={open:null,tiles:[],menu:false};
   const root=h('div',{id:'table',role:'dialog','aria-label':'Life counter'});
+  root.classList.toggle('big',G.n>=5);
   const wrap=h('div',{class:'tcols'+(G.n===2?' two':'')});
   G.seats.forEach((_,i)=>T.tiles.push(buildTile(i)));
   if(G.n===2){wrap.append(h('div',{class:'tcol'},T.tiles[0].tile,T.tiles[1].tile))}
@@ -1210,6 +1250,7 @@ function closeTable(){
   render();
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&T&&!T.menuEl.hidden)T.menuEl.hidden=true});
+let rsT=null;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(T)paintAll()},150)});
 
 let sugT=null;
 function cmdSuggest(q){clearTimeout(sugT);q=q.trim();if(q.length<3)return;sugT=setTimeout(async()=>{try{const r=await fetch('https://api.scryfall.com/cards/autocomplete?q='+encodeURIComponent(q));if(!r.ok)return;const j=await r.json(),dl=document.getElementById('pl-cmds');if(dl&&j&&Array.isArray(j.data))dl.replaceChildren(...j.data.slice(0,10).map(n=>h('option',{value:String(n)})))}catch(e){}},250)}
@@ -1337,6 +1378,14 @@ function nextSteps(){
 /* ---------- Skins + avatars (Gemini art pack v3 integrated) ---------- */
 const FD_SKINS=[
   {id:'default',name:'Dark Forest',img:'',accent:'#e0a653'},
+  {id:'scene-cascade',name:'Cascade Pool',img:'backgrounds/bg-home.jpg',accent:'#5ad1e6'},
+  {id:'scene-clockwork',name:'Clockwork Moon',img:'backgrounds/bg-rules.jpg',accent:'#c8a24a'},
+  {id:'scene-cavern',name:'Bone Cavern',img:'backgrounds/bg-banlist.jpg',accent:'#9aa3a8'},
+  {id:'scene-storm',name:'Thunderhead',img:'backgrounds/bg-standings.jpg',accent:'#f0b45a'},
+  {id:'scene-grove',name:'Emerald Grove',img:'backgrounds/bg-players.jpg',accent:'#7fe08a'},
+  {id:'scene-bog',name:'Violet Bog',img:'backgrounds/bg-decks.jpg',accent:'#c06bf0'},
+  {id:'scene-starlit',name:'Starlit Sea',img:'backgrounds/bg-play.jpg',accent:'#6fd6e0'},
+  {id:'scene-ruins',name:'Moonlit Ruins',img:'backgrounds/bg-board.jpg',accent:'#9fb8d8'},
   {id:'neon-kamigawa',name:'Neon Kamigawa',img:'skins/neon-kamigawa.jpg',accent:'#ff4ecd'},
   {id:'izzet-plasma',name:'Izzet Plasma',img:'skins/izzet-plasma.jpg',accent:'#38bdf8'},
   {id:'phyrexian-chrome',name:'Phyrexian Chrome',img:'skins/phyrexian-chrome.jpg',accent:'#fb923c'},
@@ -1680,6 +1729,7 @@ function drawAcct(){
   if(!S.auth||!S.auth.configured)return;
   if(S.me){
     el.append(h('span',null,'Signed in as ',h('b',null,S.me.name),S.me.admin?' (admin)':''),
+      h('button',{class:'ghost',type:'button',onclick:openMyAvatar},'My avatar'),
       h('button',{class:'ghost',type:'button',onclick:()=>openAuth('password')},'Change password'),
       h('button',{class:'ghost',type:'button',onclick:async()=>{await S.auth.logout();toast('Signed out')}},'Sign out'));
   }else{
