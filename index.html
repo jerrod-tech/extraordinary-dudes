@@ -438,6 +438,20 @@ body.arc-open{overflow:hidden}
 .rpsbtn .rg{font-size:2rem;line-height:1}
 @media (max-width:760px){.tabs a{padding:1.15rem .6rem}}
 
+/* pre-con picker */
+.pcbox{width:min(560px,96vw)}
+.pclist{max-height:58dvh;overflow:auto;margin-top:.7rem;border:1px solid #2a4435;border-radius:10px;background:#0a1510}
+.pcset{margin:0;padding:.5rem .7rem;background:#12261b;color:var(--gold);font:700 .8rem var(--body);letter-spacing:.1em;text-transform:uppercase;position:sticky;top:0;z-index:1}
+.pcrow{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;padding:.45rem .7rem;background:transparent;border:0;border-bottom:1px solid #1f3629;color:var(--cream);border-radius:0;text-transform:none;letter-spacing:0;min-height:56px}
+.pcrow:hover:not(:disabled),.pcrow:focus-visible{background:#18331f}
+.pcrow.banned{opacity:.45;cursor:not-allowed}
+.pcart{width:48px;height:48px;border-radius:8px;object-fit:cover;background:#12261b;flex:none}
+.pcinfo{flex:1;display:flex;flex-direction:column;min-width:0}.pcinfo b{font:700 1rem var(--body)}.pcinfo span{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pips{display:inline-flex;gap:3px;flex:none}.pip{width:14px;height:14px;border-radius:50%;border:1px solid #0006;display:inline-block}
+.pipW{background:#f4eecf}.pipU{background:#4aa8e0}.pipB{background:#6b5a72}.pipR{background:#e0553b}.pipG{background:#4fae5f}.pipC{background:#b9b9b9}
+.tag.bad{color:var(--bad);border-color:var(--bad)}
+.pcstat{margin:.4rem 0 0;font-size:.85rem;min-height:1.2em}.pcstat.ok{color:var(--ok)}.pcstat.bad{color:var(--bad);font-weight:700}
+
 /* skins + avatars */
 .ttile.has-skin .tart{background:radial-gradient(circle at 50% 45%,rgba(0,0,0,.52) 0%,rgba(0,0,0,.18) 65%),linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,.22) 55%,rgba(0,0,0,.68) 100%),var(--skin-img);background-size:auto,auto,cover;background-position:center,center,center;background-repeat:no-repeat}
 .thead{max-width:62cqw}
@@ -1594,6 +1608,226 @@ function vPlayers(){
 }
 
 /* ---- decks ---- */
+/* ---------- Pre-con picker ---------- */
+const PRECON_DATA=`Star Trek|Federation Fleet|WUR|Jean-Luc Picard, Luminary
+Star Trek|Landing Party|WUG|Commander Spock
+Star Trek|Klingon Fury|WBR|Worf, Defiant Commander
+Star Trek|We Are the Borg|WUB|The Borg Queen
+Foundations|Calling All Angels|W|Giada, Font of Hope
+Foundations|Keen Engineering|U|Sai, Master Thopterist
+Foundations|Wretched Ranks|B|Ghoulcaller Gisa
+Foundations|Reign of Dragons|R|Lathliss, Dragon Queen
+Foundations|Tramplesaurus Rex|G|Ghalta, Primal Hunger
+Reality Fracture|Multiverse Reforged|WUBR|Jace, Multiverse Architect
+Marvel Super Heroes|Avengers Assemble|WUR|Captain America, Team Leader & Director Nick Fury
+Marvel Super Heroes|The Fantastic Four|WURG|Invisible Woman & Mister Fantastic & Human Torch & The Thing
+Marvel Super Heroes|Wakanda Forever|WG|T'Challa, the Black Panther
+Marvel Super Heroes|Doom Prevails|UBR|Doctor Doom, King of Latveria
+Secrets of Strixhaven|Silverquill Influence|WB|Killian, Decisive Mentor
+Secrets of Strixhaven|Prismari Artistry|UR|Rootha, Mastering the Moment
+Secrets of Strixhaven|Witherbloom Pestilence|BG|Dina, Essence Brewer
+Secrets of Strixhaven|Lorehold Spirit|WR|Quintorius, History Chaser
+Secrets of Strixhaven|Quandrix Unlimited|UG|Zimone, Infinite Analyst
+Teenage Mutant Ninja Turtles|Turtle Power!|WUBRG|Heroes in a Half Shell
+Lorwyn Eclipsed|Dance of the Elements|WUBRG|Ashling, the Limitless
+Lorwyn Eclipsed|Blight Curse|BRG|Auntie Ool, Cursewretch
+Edge of Eternities|World Shaper|BRG|Hearthhull, the Worldseed
+Edge of Eternities|Counter Intelligence|WUR|Inspirit, Flagship Vessel
+Final Fantasy|Revival Trance|WBR|Terra, Herald of Hope
+Final Fantasy|Limit Break|WRG|Cloud, Ex-SOLDIER
+Final Fantasy|Counter Blitz|WUG|Tidus, Yuna's Guardian
+Final Fantasy|Scions & Spellcraft|WUB|Y'shtola, Night's Blessed
+Tarkir: Dragonstorm|Abzan Armor|WBG|Felothar the Steadfast
+Tarkir: Dragonstorm|Mardu Surge|WBR|Zurgo Stormrender
+Tarkir: Dragonstorm|Jeskai Striker|WUR|Shiko & Narset, Unified
+Tarkir: Dragonstorm|Temur Roar|URG|Eshki, Temur's Roar
+Tarkir: Dragonstorm|Sultai Arisen|UBG|Kotis, Sibsig Champion
+Aetherdrift|Eternal Might|WUB|Temmet, Naktamun's Will
+Aetherdrift|Living Energy|URG|Saheeli, Radiant Creator
+Duskmourn: House of Horror|Miracle Worker|WUB|Aminatou, Veil Piercer
+Duskmourn: House of Horror|Jump Scare!|UG|Zimone, Mystery Unraveler
+Duskmourn: House of Horror|Endless Punishment|BR|Valgavoth, Harvester of Souls
+Duskmourn: House of Horror|Death Toll|BG|Winter, Cynical Opportunist
+Bloomburrow|Squirreled Away|BG|Hazel of the Rootbloom
+Bloomburrow|Animated Army|RG|Bello, Bard of the Brambles
+Bloomburrow|Peace Offering|WUG|Ms. Bumbleflower
+Bloomburrow|Family Matters|WUR|Zinnia, Valley's Voice
+Modern Horizons 3|Eldrazi Incursion|WUBRGC|Ulalek, Fused Atrocity
+Modern Horizons 3|Graveyard Overdrive|BRG|Disa the Restless
+Modern Horizons 3|Tricky Terrain|UG|Omo, Queen of Vesuva
+Modern Horizons 3|Creative Energy|WUR|Satya, Aetherflux Genius
+Outlaws of Thunder Junction|Quick Draw|UR|Stella, Wild Card
+Outlaws of Thunder Junction|Desert Bloom|WRG|Yuma, Proud Protector
+Outlaws of Thunder Junction|Grand Larceny|UBG|Gonti, Canny Acquisitor
+Outlaws of Thunder Junction|Most Wanted|WBR|Olivia, Opulent Outlaw
+Fallout|Scrappy Survivors|WRG|Dogmeat, Ever Loyal
+Fallout|Science!|WUR|Dr. Madison Li
+Fallout|Hail, Caesar|WBR|Caesar, Legion's Emperor
+Fallout|Mutant Menace|UBG|The Wise Mothman
+Murders at Karlov Manor|Blame Game|WR|Nelly Borca, Impulsive Accuser
+Murders at Karlov Manor|Revenant Recon|UB|Mirko, Obsessive Theorist
+Murders at Karlov Manor|Deadly Disguise|WRG|Kaust, Eyes of the Glade
+Murders at Karlov Manor|Deep Clue Sea|WUG|Morska, Undersea Sleuth
+Lost Caverns of Ixalan|Veloci-Ramp-Tor|WRG|Pantlaza, Sun-Favored
+Lost Caverns of Ixalan|Blood Rites|WB|Clavileño, First of the Blessed
+Lost Caverns of Ixalan|Ahoy Mateys|UBR|Admiral Brass, Unsinkable
+Lost Caverns of Ixalan|Explorers of the Deep|UG|Hakbal of the Surging Soul
+Doctor Who|Blast From the Past|WUG|The Fourth Doctor & Sarah Jane Smith
+Doctor Who|Timey-Wimey|WUR|The Tenth Doctor & Rose Tyler
+Doctor Who|Paradox Power|URG|The Thirteenth Doctor & Yasmin Khan
+Doctor Who|Masters of Evil|UBR|Davros, Dalek Creator
+Wilds of Eldraine|Virtue and Valor|GW|Ellivere of the Wild Court
+Wilds of Eldraine|Fae Dominion|UB|Tegwyll, Duke of Splendor
+Commander Masters|Sliver Swarm|WUBRG|Sliver Gravemother
+Commander Masters|Planeswalker Party|WUR|Commodore Guff
+Commander Masters|Enduring Enchantments|WBG|Anikthea, Hand of Erebos
+Commander Masters|Eldrazi Unbound|C|Zhulodok, Void Gorger
+The Lord of the Rings|Food and Fellowship|WBG|Frodo, Adventurous Hobbit & Sam, Loyal Attendant
+The Lord of the Rings|Elven Council|UG|Galadriel, Elven Queen
+The Lord of the Rings|Riders of Rohan|WUR|Eowyn, Shieldmaiden
+The Lord of the Rings|The Hosts of Mordor|UBR|Sauron, Lord of the Rings
+March of the Machine|Growing Threat|WB|Brimaz, Blight of Oreskos
+March of the Machine|Cavalry Charge|WUB|Sidar Jabari of Zhalfir
+March of the Machine|Call for Backup|WRG|Bright-Palm, Soul Awakener
+March of the Machine|Divine Convocation|WUR|Kasla, the Broken Halo
+March of the Machine|Tinker Time|URG|Gimbal, Gremlin Prodigy
+Phyrexia: All Will Be One|Corrupting Influence|WBG|Ixhel, Scion of Atraxa
+Phyrexia: All Will Be One|Rebellion Rising|WR|Neyali, Sun's Vanguard
+Starter Commander Decks|First Flight|WU|Isperia, Supreme Judge
+Starter Commander Decks|Grave Danger|UB|Gisa and Geralf
+Starter Commander Decks|Chaos Incarnate|BR|Kardur, Doomscourge
+Starter Commander Decks|Draconic Destruction|RG|Atarka, World Render
+Starter Commander Decks|Token Triumph|GW|Emmara, Soul of the Accord
+The Brothers' War|Urza's Iron Alliance|WUB|Urza, Chief Artificer
+The Brothers' War|Mishra's Burnished Banner|UBR|Mishra, Eminent One
+Warhammer 40,000|The Ruinous Powers|UBR|Abaddon the Despoiler
+Warhammer 40,000|Tyranid Swarm|URG|The Swarmlord
+Warhammer 40,000|Forces of the Imperium|WUB|Inquisitor Greyfax
+Warhammer 40,000|Necron Dynasties|B|Szarekh, the Silent King
+Dominaria United|Painbow|WUBRG|Jared Carthalion
+Dominaria United|Legends' Legacy|WBR|Dihada, Binder of Wills
+Commander Legends: Battle for Baldur's Gate|Party Time|WB|Nalia de'Arnise
+Commander Legends: Battle for Baldur's Gate|Mind Flayarrrs|UB|Captain N'ghathrod
+Commander Legends: Battle for Baldur's Gate|Draconic Dissent|UR|Firkraag, Cunning Instigator
+Commander Legends: Battle for Baldur's Gate|Exit From Exile|RG|Faldorn, Dread Wolf Herald
+Streets of New Capenna|Obscura Operation|WUB|Kamiz, Obscura Oculus
+Streets of New Capenna|Maestros Massacre|UBR|Anhelo, the Painter
+Streets of New Capenna|Riveteers Rampage|BRG|Henzie "Toolbox" Torre
+Streets of New Capenna|Cabaretti Cacophony|WRG|Kitt Kanto, Mayhem Diva
+Streets of New Capenna|Bedecked Brokers|WUG|Perrie, the Pulverizer
+Kamigawa: Neon Dynasty|Buckle Up|WU|Kotori, Pilot Prodigy
+Kamigawa: Neon Dynasty|Upgrades Unleashed|RG|Chishiro, the Shattered Blade
+Innistrad: Crimson Vow|Vampiric Bloodline|BR|Strefan, Maurer Progenitor
+Innistrad: Crimson Vow|Spirit Squadron|WU|Millicent, Restless Revenant
+Innistrad: Midnight Hunt|Undead Unleashed|UB|Wilhelt, the Rotcleaver
+Innistrad: Midnight Hunt|Coven Counters|WG|Leinore, Autumn Sovereign
+Adventures in the Forgotten Realms|Aura of Courage|WUG|Galea, Kindler of Hope
+Adventures in the Forgotten Realms|Draconic Rage|RG|Vrondiss, Rage of Ancients
+Adventures in the Forgotten Realms|Dungeons of Death|WUB|Sefris of the Hidden Ways
+Adventures in the Forgotten Realms|Planar Portal|BR|Prosper, Tome-Bound
+Strixhaven|Lorehold Legacies|WR|Osgir, the Reconstructor
+Strixhaven|Silverquill Statement|WB|Breena, the Demagogue
+Strixhaven|Witherbloom Witchcraft|BG|Willowdusk, Essence Seer
+Strixhaven|Quantum Quandrix|UG|Adrix and Nev, Twincasters
+Strixhaven|Prismari Performance|UR|Zaffai, Thunder Conductor
+Kaldheim|Phantom Premonition|WU|Ranar, the Ever-Watchful
+Kaldheim|Elven Empire|BG|Lathril, Blade of the Elves
+Commander Legends|Reap the Tides|UG|Aesi, Tyrant of Gyre Strait
+Commander Legends|Arm for Battle|WR|Wyleth, Soul of Steel
+Zendikar Rising|Land's Wrath|WRG|Obuun, Mul Daya Ancestor
+Zendikar Rising|Sneak Attack|UB|Anowon, the Ruin Thief
+Ikoria: Lair of Behemoths|Ruthless Regiment|WBR|Jirina Kudro
+Ikoria: Lair of Behemoths|Arcane Maelstrom|URG|Kalamax, the Stormsire
+Ikoria: Lair of Behemoths|Symbiotic Swarm|WBG|Kathril, Aspect Warper
+Ikoria: Lair of Behemoths|Timeless Wisdom|WUR|Gavi, Nest Warden
+Ikoria: Lair of Behemoths|Enhanced Evolution|UBG|Otrimi, the Ever-Playful
+Commander 2019|Faceless Menace|UBG|Kadena, Slinking Sorcerer
+Commander 2019|Mystic Intellect|WUR|Sevinne, the Chronoclasm
+Commander 2019|Primal Genesis|WRG|Ghired, Conclave Exile
+Commander 2019|Merciless Rage|BR|Anje Falkenrath
+Commander 2018|Exquisite Invention|UR|Saheeli, the Gifted
+Commander 2018|Nature's Vengeance|BRG|Lord Windgrace
+Commander 2018|Adaptive Enchantment|WUG|Estrid, the Masked
+Commander 2018|Subjective Reality|WUB|Aminatou, the Fateshifter
+Commander 2017|Draconic Domination|WUBRG|The Ur-Dragon
+Commander 2017|Feline Ferocity|WG|Arahbo, Roar of the World
+Commander 2017|Vampiric Bloodlust|WBR|Edgar Markov
+Commander 2017|Arcane Wizardry|UBR|Inalla, Archmage Ritualist
+Commander 2016|Entropic Uprising|UBRG|Yidris, Maelstrom Wielder
+Commander 2016|Open Hostility|WBRG|Saskia the Unyielding
+Commander 2016|Stalwart Unity|WURG|Kynaios and Tiro of Meletis
+Commander 2016|Breed Lethality|WUBG|Atraxa, Praetors' Voice
+Commander 2016|Invent Superiority|WUBR|Breya, Etherium Shaper
+Commander 2015|Call the Spirits|WB|Daxos the Returned
+Commander 2015|Seize Control|UR|Mizzix of the Izmagnus
+Commander 2015|Plunder the Graves|BG|Meren of Clan Nel Toth
+Commander 2015|Wade Into Battle|WR|Kalemne, Disciple of Iroas
+Commander 2015|Swell the Host|UB|Ezuri, Claw of Progress
+Commander 2014|Forged in Stone|W|Nahiri, the Lithomancer
+Commander 2014|Peer Through Time|U|Teferi, Temporal Archmage
+Commander 2014|Sworn to Darkness|B|Ob Nixilis of the Black Oath
+Commander 2014|Built from Scratch|R|Daretti, Scrap Savant
+Commander 2014|Guided by Nature|G|Freyalise, Llanowar's Fury
+Commander 2013|Evasive Maneuvers|WUG|Derevi, Empyrial Tactician
+Commander 2013|Eternal Bargain|WUB|Oloro, Ageless Ascetic
+Commander 2013|Mind Seize|UBR|Jeleva, Nephalia's Scourge
+Commander 2013|Power Hungry|BRG|Prossh, Skyraider of Kher
+Commander 2013|Nature of the Beast|WRG|Marath, Will of the Wild
+Commander (2011)|Heavenly Inferno|WBR|Kaalia of the Vast
+Commander (2011)|Mirror Mastery|URG|Riku of Two Reflections
+Commander (2011)|Counterpunch|WBG|Ghave, Guru of Spores
+Commander (2011)|Political Puppets|WUR|Zedruu the Greathearted
+Commander (2011)|Devour for Power|UBG|The Mimeoplasm
+Secret Lair Commander Decks|20 Ways to Win|?|
+Secret Lair Commander Decks|Angels: They're Just Like Us|?|Bruna, Light of Alabaster
+Secret Lair Commander Decks|Everyone's Invited|?|
+Secret Lair Commander Decks|From Cute to Brute|?|
+Secret Lair Commander Decks|Heads I Win, Tails You Lose|?|
+Secret Lair Commander Decks|Raining Cats and Dogs|?|`;
+const PRECONS=PRECON_DATA.split('\n').map(l=>{const [set,name,col,cmd]=l.split('|');return {set,name,col:col==='?'?'':col,cmd:(cmd||'').split(' & ').filter(Boolean)}});
+const pcNorm=s=>String(s||'').toLowerCase().replace(/dragonic/g,'draconic').replace(/[^a-z0-9]/g,'');
+function pcBanned(name){const n=pcNorm(name);return n.length>=4&&BANS.some(b=>{const x=pcNorm(b);return n===x||(x.length>=6&&n.includes(x))})}
+function pcPips(c){return h('span',{class:'pips'},[...c].map(k=>h('i',{class:'pip pip'+k,title:{W:'White',U:'Blue',B:'Black',R:'Red',G:'Green',C:'Colorless'}[k]})))}
+function pcArt(cmdName){return 'https://api.scryfall.com/cards/named?fuzzy='+encodeURIComponent(cmdName)+'&format=image&version=art_crop'}
+function openPreconPicker(onPick){
+  const old=document.getElementById('pcpick');if(old)old.remove();
+  const ov=h('div',{class:'arc-modal',id:'pcpick',style:'z-index:200;align-items:start'});
+  const close=()=>{ov.remove();document.removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')close()};
+  document.addEventListener('keydown',esc);ov.addEventListener('click',e=>{if(e.target===ov)close()});
+  const q=h('input',{type:'search',placeholder:'Search deck, set or commander','aria-label':'Search pre-cons',autocomplete:'off'});
+  const list=h('div',{class:'pclist'});
+  const draw=()=>{
+    const t=pcNorm(q.value);list.replaceChildren();let set='',n=0;
+    PRECONS.forEach(p=>{
+      if(t&&!pcNorm(p.name+p.set+p.cmd.join(' ')).includes(t))return;
+      n++;
+      if(p.set!==set){set=p.set;list.append(h('h4',{class:'pcset'},p.set))}
+      const ban=pcBanned(p.name);
+      const img=p.cmd[0]?h('img',{class:'pcart',src:pcArt(p.cmd[0]),alt:'',loading:'lazy',decoding:'async',referrerpolicy:'no-referrer',onerror:function(){this.style.visibility='hidden'}}):h('span',{class:'pcart'});
+      list.append(h('button',{type:'button',class:'pcrow'+(ban?' banned':''),disabled:ban||null,onclick:()=>{close();onPick(p)}},img,
+        h('span',{class:'pcinfo'},h('b',null,p.name),h('span',null,p.cmd.length?p.cmd.join(' & '):'Commander not listed')),
+        ban?h('span',{class:'tag bad'},'Banned'):pcPips(p.col)));
+    });
+    if(!n)list.append(h('p',{class:'muted',style:'padding:.6rem'},'No match. Close this and type your pre-con in by hand.'));
+  };
+  q.addEventListener('input',draw);draw();
+  ov.append(h('div',{class:'arc-box pcbox'},h('h3',null,'Pick your starting pre-con'),h('p',{class:'muted',style:'margin:.2rem 0 .7rem;font-size:.9rem'},'Banned pre-cons are greyed out. Pre-con list from cardgamebase.com, commander art from Scryfall. If yours is missing, just type it in.'),q,list,h('button',{type:'button',class:'ghost',style:'margin-top:.8rem;width:100%',onclick:close},'Close')));
+  document.body.append(ov);setTimeout(()=>q.focus(),50);
+}
+function preconField(div,F){
+  const st=h('p',{class:'pcstat',role:'status'});
+  const btn=h('button',{type:'button',class:'ghost sm',style:'margin-top:.45rem',onclick:()=>openPreconPicker(p=>{
+    F.precon.value=p.name;if(!F.commander.value.trim()&&p.cmd.length){F.commander.value=p.cmd.join(' & ')}
+    upd();toast(p.name+' selected')})},'Pick from the pre-con list');
+  const upd=()=>{const v=F.precon.value.trim();st.className='pcstat';
+    if(!v){st.textContent='';return}
+    if(pcBanned(v)){st.textContent='That pre-con is on the ban list. Pick a different starting deck.';st.classList.add('bad')}
+    else{st.textContent='Not on the ban list.';st.classList.add('ok')}};
+  F.precon.addEventListener('input',upd);upd();
+  div.append(btn,st);return div;
+}
+
+
 function scry(n){return 'https://scryfall.com/search?q='+encodeURIComponent('!"'+n+'"')}
 function vDecks(){
   const root=h('div');
@@ -1644,7 +1878,7 @@ function deckForm(targetId){
     btn.disabled=true;
     try{await S.db.doc('decks/'+id).set(data);toast('Deck saved')}catch(e){toast('Could not save: '+(e.code||'error'))}btn.disabled=false}},'Save deck');
   f.append(h('div',{class:'fgrid'},
-    fld('commander','Deck / commander','e.g. Atraxa, Praetors’ Voice',false,80),fld('precon','Starting pre-con','Must not be on the ban list',false,80),
+    fld('commander','Deck / commander','e.g. Atraxa, Praetors’ Voice',false,80),preconField(fld('precon','Starting pre-con','Pick from the list, or type it',false,80),F),
     fld('moxfield','Moxfield deck URL','https://moxfield.com/decks/...',true),fld('sideboard','Moxfield sideboard URL','https://moxfield.com/decks/...',true),
     fld('manabox','ManaBox link (optional)','https://manabox.app/...',true),fld('mxUser','Moxfield username','Your Moxfield profile name',false,40),fld('deckValue','Deck value in $ (from Moxfield)','e.g. 85',false,8,'number'),fld('sbValue','Sideboard value in $ (from Moxfield)','Starts up to $50',false,8,'number'),fld('other','Other link (optional)','Archidekt, Scryfall, etc.',true),fld('convoke','Convoke room link (optional, for remote games)','https://convoke.games/...',true),
     fld('notes','Notes','Anything the table should know',true,200),
